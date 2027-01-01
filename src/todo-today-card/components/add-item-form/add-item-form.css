@@ -1,0 +1,28 @@
+.add-item {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.add-item input,
+.add-item select {
+  padding: 8px;
+  font: inherit;
+  color: var(--primary-text-color, #222);
+  background: var(--card-background-color, #fff);
+  border: 1px solid var(--divider-color, #ccc);
+  border-radius: 6px;
+}
+
+.add-item input {
+  flex: 1;
+  min-width: 120px;
+}
+
+.add-item button {
+  padding: 8px 14px;
+  color: var(--text-primary-color, #fff);
+  background: var(--primary-color, #03a9f4);
+  border-radius: 6px;
+}

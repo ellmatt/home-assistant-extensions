@@ -1,0 +1,12 @@
+/* Name of the to-do list above its items */
+h3 {
+  margin: 16px 0 4px;
+  font-size: 1em;
+  font-weight: 500;
+  color: var(--primary-color, #03a9f4);
+}
+
+.empty {
+  padding: 16px 0;
+  color: var(--secondary-text-color, #777);
+}

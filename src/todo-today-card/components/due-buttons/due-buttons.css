@@ -1,0 +1,34 @@
+.due-buttons {
+  display: flex;
+  flex: none;
+}
+
+.due-button {
+  position: relative;
+  box-sizing: border-box;
+  width: 36px;
+  height: 36px;
+  padding: 6px;
+  overflow: hidden;
+  border-radius: 50%;
+  color: var(--secondary-text-color, #777);
+}
+
+.due-button:hover {
+  background: var(--secondary-background-color, #eee);
+}
+
+.due-button.on {
+  color: var(--text-primary-color, #fff);
+  background: var(--primary-color, #03a9f4);
+}
+
+/* Invisible date input on top of the calendar icon */
+.due-button input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}

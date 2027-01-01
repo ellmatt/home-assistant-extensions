@@ -1,0 +1,2 @@
+# dist stays in the repo: HACS and manual installs need the built file
+node_modules/

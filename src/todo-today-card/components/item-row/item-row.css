@@ -1,0 +1,29 @@
+.row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--divider-color, #ddd);
+}
+
+.row input[type="checkbox"] {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  accent-color: var(--primary-color, #03a9f4);
+}
+
+.text {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.details {
+  font-size: 0.8em;
+  color: var(--secondary-text-color, #777);
+}
+
+.late {
+  color: var(--error-color, #db4437);
+}
