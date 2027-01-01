@@ -1,12 +1,16 @@
-.add-item {
+:host {
+  display: block;
+}
+
+form {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
   margin-top: 12px;
 }
 
-.add-item input,
-.add-item select {
+input,
+select {
   padding: 8px;
   font: inherit;
   color: var(--primary-text-color, #222);
@@ -15,14 +19,17 @@
   border-radius: 6px;
 }
 
-.add-item input {
+input {
   flex: 1;
   min-width: 120px;
 }
 
-.add-item button {
+button {
   padding: 8px 14px;
+  font: inherit;
   color: var(--text-primary-color, #fff);
   background: var(--primary-color, #03a9f4);
+  border: 0;
   border-radius: 6px;
+  cursor: pointer;
 }

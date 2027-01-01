@@ -1,23 +1,42 @@
-import { el } from "../../../shared/utils";
+import { LitElement, html, nothing, unsafeCSS } from "lit";
+import { customElement, property } from "lit/decorators.js";
+import { repeat } from "lit/directives/repeat.js";
 import type { ItemActions, ListedItem, TodoList } from "../../types";
-import { itemRow } from "../item-row/item-row";
+import "../item-row/item-row";
+import css from "./item-list.css?inline";
 
-/** All items in one list */
-export function itemList(items: ListedItem[], actions: ItemActions): HTMLElement {
-  if (!items.length) return emptyMessage();
-  return el("div", {}, ...items.map((item) => itemRow(item, true, actions)));
-}
+/** All items, either in one list or grouped by to-do list */
+@customElement("todo-today-item-list")
+export class ItemList extends LitElement {
+  static styles = unsafeCSS(css);
 
-/** Items grouped by to-do list, empty lists are left out */
-export function groupedItemList(lists: TodoList[], items: ListedItem[], actions: ItemActions): HTMLElement {
-  if (!items.length) return emptyMessage();
-  const groups = lists.flatMap((list) => {
-    const rows = items.filter((item) => item.list.id === list.id).map((item) => itemRow(item, false, actions));
-    return rows.length ? [el("section", {}, el("h3", { textContent: list.name }), ...rows)] : [];
-  });
-  return el("div", {}, ...groups);
-}
+  @property({ attribute: false }) items: ListedItem[] = [];
+  @property({ attribute: false }) lists: TodoList[] = [];
+  @property({ attribute: false }) actions?: ItemActions;
+  @property({ type: Boolean }) grouped = false;
 
-function emptyMessage(): HTMLElement {
-  return el("div", { className: "empty", textContent: "Nichts offen 🎉" });
+  render() {
+    if (!this.items.length) return html`<div class="empty">Nichts offen 🎉</div>`;
+    return this.grouped ? this.lists.map((list) => this.group(list)) : this.rows(this.items);
+  }
+
+  /** Empty lists are left out */
+  private group(list: TodoList) {
+    const items = this.items.filter((item) => item.list.id === list.id);
+    return items.length ? html`<section><h3>${list.name}</h3>${this.rows(items)}</section>` : nothing;
+  }
+
+  private rows(items: ListedItem[]) {
+    return repeat(
+      items,
+      (item) => `${item.list.id}/${item.uid}`,
+      (item) => html`
+        <todo-today-item-row
+          .item=${item}
+          .actions=${this.actions}
+          .showListName=${!this.grouped}
+        ></todo-today-item-row>
+      `,
+    );
+  }
 }

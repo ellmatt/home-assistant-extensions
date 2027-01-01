@@ -1,46 +1,65 @@
-import { el, haIcon, isoDay } from "../../../shared/utils";
-
-type SetDue = (day: string | null) => void;
+import { LitElement, html, unsafeCSS } from "lit";
+import { customElement, property } from "lit/decorators.js";
+import { live } from "lit/directives/live.js";
+import { isoDay } from "../../../shared/utils";
+import css from "./due-buttons.css?inline";
 
 /** Buttons for today, tomorrow and any other date */
-export function dueButtons(current: string | null, setDue: SetDue): HTMLElement {
-  return el(
-    "div",
-    { className: "due-buttons" },
-    dayButton("mdi:white-balance-sunny", "Heute fällig", isoDay(), current, setDue),
-    dayButton("mdi:arrow-right", "Morgen fällig", isoDay(1), current, setDue),
-    dateButton(current, setDue),
-  );
-}
+@customElement("todo-today-due-buttons")
+export class DueButtons extends LitElement {
+  static styles = unsafeCSS(css);
 
-/** Sets the day, or removes it when it is already set */
-function dayButton(icon: string, title: string, day: string, current: string | null, setDue: SetDue): HTMLElement {
-  const on = current === day;
-  const button = el(
-    "button",
-    { type: "button", className: className(on), title: on ? "Datum entfernen" : title },
-    haIcon(icon),
-  );
-  button.onclick = () => setDue(on ? null : day);
-  return button;
-}
+  /** Current due day */
+  @property({ attribute: false }) day: string | null = null;
+  /** Called with null when the date is removed */
+  @property({ attribute: false }) onSelect?: (day: string | null) => void;
 
-/** Calendar icon with an invisible date input on top */
-function dateButton(current: string | null, setDue: SetDue): HTMLElement {
-  const input = el("input", { type: "date", value: current ?? "", title: "Anderes Datum" });
-  input.onclick = () => {
+  render() {
+    const otherDay = this.day !== null && this.day !== isoDay() && this.day !== isoDay(1);
+    return html`
+      ${this.dayButton("mdi:white-balance-sunny", "Heute fällig", isoDay())}
+      ${this.dayButton("mdi:arrow-right", "Morgen fällig", isoDay(1))}
+      <div class=${buttonClass(otherDay)}>
+        <ha-icon icon="mdi:calendar"></ha-icon>
+        <input
+          type="date"
+          title="Anderes Datum"
+          .value=${live(this.day ?? "")}
+          @click=${this.openPicker}
+          @change=${this.selectDate}
+        />
+      </div>
+    `;
+  }
+
+  /** Sets the day, or removes it when it is already set */
+  private dayButton(icon: string, title: string, day: string) {
+    const on = this.day === day;
+    return html`
+      <button
+        type="button"
+        class=${buttonClass(on)}
+        title=${on ? "Datum entfernen" : title}
+        @click=${() => this.onSelect?.(on ? null : day)}
+      >
+        <ha-icon icon=${icon}></ha-icon>
+      </button>
+    `;
+  }
+
+  private openPicker(e: Event): void {
     try {
-      input.showPicker();
+      (e.target as HTMLInputElement).showPicker();
     } catch {
       // The browser opens the picker itself
     }
-  };
-  input.onchange = () => setDue(input.value || null);
+  }
 
-  const on = current !== null && current !== isoDay() && current !== isoDay(1);
-  return el("div", { className: className(on) }, haIcon("mdi:calendar"), input);
+  private selectDate(e: Event): void {
+    this.onSelect?.((e.target as HTMLInputElement).value || null);
+  }
 }
 
-function className(on: boolean): string {
+function buttonClass(on: boolean): string {
   return on ? "due-button on" : "due-button";
 }

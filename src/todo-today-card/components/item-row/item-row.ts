@@ -1,29 +1,58 @@
-import { el, isoDay } from "../../../shared/utils";
+import { LitElement, html, nothing, unsafeCSS } from "lit";
+import { customElement, property } from "lit/decorators.js";
+import { live } from "lit/directives/live.js";
+import { isoDay } from "../../../shared/utils";
 import type { ItemActions, ListedItem } from "../../types";
-import { dueButtons } from "../due-buttons/due-buttons";
+import "../due-buttons/due-buttons";
+import css from "./item-row.css?inline";
 
 /** One item: checkbox, text and due buttons */
-export function itemRow(item: ListedItem, showListName: boolean, actions: ItemActions): HTMLElement {
-  const { canUpdate, canSetDue } = item.list;
-  const check = el("input", { type: "checkbox", title: "Erledigt", disabled: !canUpdate });
-  check.onchange = () => actions.complete(item);
+@customElement("todo-today-item-row")
+export class ItemRow extends LitElement {
+  static styles = unsafeCSS(css);
 
-  const text = el("div", { className: "text" }, el("div", { textContent: item.summary }), details(item, showListName));
-  const row = el("div", { className: "row" }, check, text);
-  if (canUpdate && canSetDue) row.append(dueButtons(item.day, (day) => actions.setDue(item, day)));
-  return row;
-}
+  @property({ attribute: false }) item!: ListedItem;
+  @property({ attribute: false }) actions?: ItemActions;
+  @property({ type: Boolean }) showListName = false;
 
-/** Second line: list and due date */
-function details({ list, day }: ListedItem, showListName: boolean): HTMLElement {
-  const line = el("div", { className: "details" });
-  if (showListName) line.append(list.name, day ? " · " : "");
-  if (day) {
-    const late = day < isoDay();
-    const label = dayLabel(day);
-    line.append(el("span", { className: late ? "late" : "", textContent: late ? `überfällig (${label})` : label }));
+  render() {
+    const { item } = this;
+    const { canUpdate, canSetDue } = item.list;
+    return html`
+      <input
+        type="checkbox"
+        title="Erledigt"
+        .checked=${live(false)}
+        ?disabled=${!canUpdate}
+        @change=${() => this.actions?.complete(item)}
+      />
+      <div class="text">
+        <div>${item.summary}</div>
+        <div class="details">${this.details()}</div>
+      </div>
+      ${canUpdate && canSetDue
+        ? html`
+            <todo-today-due-buttons
+              .day=${item.day}
+              .onSelect=${(day: string | null) => this.actions?.setDue(item, day)}
+            ></todo-today-due-buttons>
+          `
+        : nothing}
+    `;
   }
-  return line;
+
+  /** Second line: list and due date */
+  private details() {
+    const { list, day } = this.item;
+    const listName = this.showListName ? list.name : nothing;
+    if (!day) return listName;
+
+    const separator = this.showListName ? " · " : nothing;
+    const label = dayLabel(day);
+    return day < isoDay()
+      ? html`${listName}${separator}<span class="late">überfällig (${label})</span>`
+      : html`${listName}${separator}${label}`;
+  }
 }
 
 function dayLabel(day: string): string {

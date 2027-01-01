@@ -1,4 +1,4 @@
-.due-buttons {
+:host {
   display: flex;
   flex: none;
 }
@@ -10,8 +10,12 @@
   height: 36px;
   padding: 6px;
   overflow: hidden;
-  border-radius: 50%;
+  font: inherit;
   color: var(--secondary-text-color, #777);
+  background: none;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
 }
 
 .due-button:hover {
@@ -24,7 +28,7 @@
 }
 
 /* Invisible date input on top of the calendar icon */
-.due-button input {
+input {
   position: absolute;
   inset: 0;
   width: 100%;

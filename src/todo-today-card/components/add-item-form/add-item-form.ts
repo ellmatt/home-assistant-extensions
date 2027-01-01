@@ -1,38 +1,47 @@
-import { el } from "../../../shared/utils";
+import { LitElement, html, nothing, unsafeCSS } from "lit";
+import { customElement, property, query, state } from "lit/decorators.js";
 import type { TodoList } from "../../types";
+import css from "./add-item-form.css?inline";
 
-/** Input for a new item, with a select for the list. Keeps the typed text while the card refreshes. */
-export class AddItemForm {
-  private input = el("input", { type: "text", placeholder: "Neue Aufgabe" });
-  private select = el("select", { title: "Liste" });
-  readonly element = el(
-    "form",
-    { className: "add-item" },
-    this.input,
-    this.select,
-    el("button", { type: "submit", textContent: "+" }),
-  );
+/** Input for a new item, with a select for the list */
+@customElement("todo-today-add-item-form")
+export class AddItemForm extends LitElement {
+  static styles = unsafeCSS(css);
 
-  /** onAdd returns true when the item was saved */
-  constructor(private onAdd: (listId: string, text: string) => Promise<boolean>) {
-    this.element.addEventListener("submit", (e) => {
-      e.preventDefault();
-      void this.submit();
-    });
+  @property({ attribute: false }) lists: TodoList[] = [];
+  /** Returns true when the item was saved */
+  @property({ attribute: false }) onAdd?: (listId: string, text: string) => Promise<boolean>;
+
+  @state() private selectedId = "";
+  @query("input") private input!: HTMLInputElement;
+
+  render() {
+    if (!this.lists.length) return nothing;
+    const listId = this.listId();
+    return html`
+      <form @submit=${this.submit}>
+        <input type="text" placeholder="Neue Aufgabe" />
+        <select title="Liste" @change=${this.selectList}>
+          ${this.lists.map(({ id, name }) => html`<option .value=${id} .selected=${id === listId}>${name}</option>`)}
+        </select>
+        <button type="submit">+</button>
+      </form>
+    `;
   }
 
-  /** Hidden when there is no list to add to */
-  setLists(lists: TodoList[]): void {
-    const selected = this.select.value;
-    this.select.replaceChildren(...lists.map(({ id, name }) => el("option", { value: id, textContent: name })));
-    if (lists.some(({ id }) => id === selected)) this.select.value = selected;
-    this.element.hidden = !lists.length;
+  /** The selected list, or the first one when it is no longer available */
+  private listId(): string {
+    return this.lists.some(({ id }) => id === this.selectedId) ? this.selectedId : this.lists[0].id;
   }
 
-  private async submit(): Promise<void> {
-    const text = this.input.value.trim();
-    const listId = this.select.value;
-    if (!text || !listId) return;
-    if (await this.onAdd(listId, text)) this.input.value = "";
+  private selectList(e: Event): void {
+    this.selectedId = (e.target as HTMLSelectElement).value;
+  }
+
+  private async submit(e: Event): Promise<void> {
+    e.preventDefault();
+    const { input } = this;
+    const text = input.value.trim();
+    if (text && (await this.onAdd?.(this.listId(), text))) input.value = "";
   }
 }
