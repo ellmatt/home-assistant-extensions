@@ -2,6 +2,7 @@ import { LitElement, html, nothing, unsafeCSS } from "lit";
 import { customElement, property } from "lit/decorators.js";
 import { live } from "lit/directives/live.js";
 import { isoDay } from "../../../shared/utils";
+import { getTranslation, type Translation } from "../../translations";
 import type { ItemActions, ListedItem } from "../../types";
 import "../due-buttons/due-buttons";
 import css from "./item-row.css?inline";
@@ -11,6 +12,7 @@ import css from "./item-row.css?inline";
 export class ItemRow extends LitElement {
   static styles = unsafeCSS(css);
 
+  @property({ attribute: false }) translation = getTranslation();
   @property({ attribute: false }) item!: ListedItem;
   @property({ attribute: false }) actions?: ItemActions;
   @property({ type: Boolean }) showListName = false;
@@ -21,7 +23,7 @@ export class ItemRow extends LitElement {
     return html`
       <input
         type="checkbox"
-        title="Erledigt"
+        title=${this.translation.texts.complete}
         .checked=${live(false)}
         ?disabled=${!canUpdate}
         @change=${() => this.actions?.complete(item)}
@@ -33,6 +35,7 @@ export class ItemRow extends LitElement {
       ${canUpdate && canSetDue
         ? html`
             <todo-today-due-buttons
+              .translation=${this.translation}
               .day=${item.day}
               .onSelect=${(day: string | null) => this.actions?.setDue(item, day)}
             ></todo-today-due-buttons>
@@ -48,15 +51,15 @@ export class ItemRow extends LitElement {
     if (!day) return listName;
 
     const separator = this.showListName ? " · " : nothing;
-    const label = dayLabel(day);
+    const label = dayLabel(day, this.translation);
     return day < isoDay()
-      ? html`${listName}${separator}<span class="late">überfällig (${label})</span>`
+      ? html`${listName}${separator}<span class="late">${this.translation.texts.overdue(label)}</span>`
       : html`${listName}${separator}${label}`;
   }
 }
 
-function dayLabel(day: string): string {
-  if (day === isoDay()) return "heute";
-  if (day === isoDay(1)) return "morgen";
-  return new Date(`${day}T00:00`).toLocaleDateString("de", { weekday: "short", day: "numeric", month: "numeric" });
+function dayLabel(day: string, { language, texts }: Translation): string {
+  if (day === isoDay()) return texts.today;
+  if (day === isoDay(1)) return texts.tomorrow;
+  return new Date(`${day}T00:00`).toLocaleDateString(language, { weekday: "short", day: "numeric", month: "numeric" });
 }

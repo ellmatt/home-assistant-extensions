@@ -1,5 +1,7 @@
 /** Only the parts of Home Assistant that the cards need. */
 export interface HomeAssistant {
+  /** Language from the user profile, e.g. "de" */
+  language?: string;
   states: Record<string, EntityState>;
   connection: {
     subscribeMessage<T>(

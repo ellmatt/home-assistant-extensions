@@ -6,15 +6,17 @@ import "./components/add-item-form/add-item-form";
 import "./components/item-list/item-list";
 import { TodoStore } from "./todo-store";
 import css from "./todo-today-card.css?inline";
+import { getTranslation } from "./translations";
 import type { CardConfig, ItemActions, ListedItem, View } from "./types";
 
-const VIEWS: Record<View, string> = { today: "Heute", tomorrow: "Morgen", all: "Alle" };
+const VIEWS: View[] = ["today", "tomorrow", "all"];
 
 /** Connects Home Assistant, the data (TodoStore) and the components. */
 class TodoTodayCard extends LitElement implements DashboardCard<CardConfig> {
   static styles = unsafeCSS(css);
 
   @state() private config?: CardConfig;
+  @state() private translation = getTranslation();
   @state() private error = "";
   /** Current day, a change after midnight renders the card again */
   @state() private today = isoDay();
@@ -42,13 +44,14 @@ class TodoTodayCard extends LitElement implements DashboardCard<CardConfig> {
   }
 
   setConfig(config: CardConfig): void {
-    if (config.entities && !Array.isArray(config.entities)) throw new Error("entities muss eine Liste sein");
-    if (config.view && !Object.hasOwn(VIEWS, config.view)) throw new Error("view muss today, tomorrow oder all sein");
+    if (config.entities && !Array.isArray(config.entities)) throw new Error("entities must be a list");
+    if (config.view && !VIEWS.includes(config.view)) throw new Error("view must be today, tomorrow or all");
     this.config = config;
     this.sync();
   }
 
   set hass(hass: HomeAssistant) {
+    if (hass.language !== this.ha?.language) this.translation = getTranslation(hass.language);
     this.ha = hass;
     this.sync();
   }
@@ -73,18 +76,24 @@ class TodoTodayCard extends LitElement implements DashboardCard<CardConfig> {
   render() {
     if (!this.config) return nothing;
     const items = this.visibleItems();
+    const { texts } = this.translation;
     return html`
       <ha-card>
         <div class="content">
-          <h2>${this.config.title || VIEWS[this.view]} (${items.length})</h2>
+          <h2>${this.config.title || texts.views[this.view]} (${items.length})</h2>
           <todo-today-item-list
+            .translation=${this.translation}
             .items=${items}
             .lists=${this.store.lists}
             .actions=${this.actions}
             .grouped=${this.view === "all"}
           ></todo-today-item-list>
-          <todo-today-add-item-form .lists=${this.listsForNewItems()} .onAdd=${this.addItem}></todo-today-add-item-form>
-          ${this.error ? html`<div class="error">${this.error}</div>` : nothing}
+          <todo-today-add-item-form
+            .translation=${this.translation}
+            .lists=${this.listsForNewItems()}
+            .onAdd=${this.addItem}
+          ></todo-today-add-item-form>
+          ${this.error ? html`<div class="error">${texts.error}: ${this.error}</div>` : nothing}
         </div>
       </ha-card>
     `;
@@ -130,5 +139,5 @@ class TodoTodayCard extends LitElement implements DashboardCard<CardConfig> {
 
 registerCard("todo-today-card", TodoTodayCard, {
   name: "Todo Today",
-  description: "Alle To-do-Listen zusammen, mit Heute/Morgen-Knöpfen",
+  description: "All to-do lists together, with buttons for today and tomorrow",
 });
