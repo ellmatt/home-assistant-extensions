@@ -2,6 +2,7 @@ import { LitElement, html, unsafeCSS } from "lit";
 import { customElement, property } from "lit/decorators.js";
 import { live } from "lit/directives/live.js";
 import { isoDay } from "../../../shared/utils";
+import { getTranslation } from "../../translations";
 import css from "./due-buttons.css?inline";
 
 /** Buttons for today, tomorrow and any other date */
@@ -9,21 +10,23 @@ import css from "./due-buttons.css?inline";
 export class DueButtons extends LitElement {
   static styles = unsafeCSS(css);
 
+  @property({ attribute: false }) translation = getTranslation();
   /** Current due day */
   @property({ attribute: false }) day: string | null = null;
   /** Called with null when the date is removed */
   @property({ attribute: false }) onSelect?: (day: string | null) => void;
 
   render() {
+    const { texts } = this.translation;
     const otherDay = this.day !== null && this.day !== isoDay() && this.day !== isoDay(1);
     return html`
-      ${this.dayButton("mdi:white-balance-sunny", "Heute fällig", isoDay())}
-      ${this.dayButton("mdi:arrow-right", "Morgen fällig", isoDay(1))}
+      ${this.dayButton("mdi:white-balance-sunny", texts.dueToday, isoDay())}
+      ${this.dayButton("mdi:arrow-right", texts.dueTomorrow, isoDay(1))}
       <div class=${buttonClass(otherDay)}>
         <ha-icon icon="mdi:calendar"></ha-icon>
         <input
           type="date"
-          title="Anderes Datum"
+          title=${texts.otherDate}
           .value=${live(this.day ?? "")}
           @click=${this.openPicker}
           @change=${this.selectDate}
@@ -39,7 +42,7 @@ export class DueButtons extends LitElement {
       <button
         type="button"
         class=${buttonClass(on)}
-        title=${on ? "Datum entfernen" : title}
+        title=${on ? this.translation.texts.removeDate : title}
         @click=${() => this.onSelect?.(on ? null : day)}
       >
         <ha-icon icon=${icon}></ha-icon>

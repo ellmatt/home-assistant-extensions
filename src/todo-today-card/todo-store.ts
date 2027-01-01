@@ -94,7 +94,7 @@ export class TodoStore {
       await this.ha.callService("todo", service, data, { entity_id: listId });
       return true;
     } catch (e) {
-      this.onError(`Fehler: ${errorText(e)}`);
+      this.onError(errorText(e));
       this.onChange(); // resets a ticked checkbox
       return false;
     }

@@ -56,4 +56,4 @@ entities:
 
 - The date buttons only appear for lists that support due dates. The built-in shopping list does not.
 - If an item has a due time, the time is lost when you set a date through the card.
-- The text on the card is currently only available in German.
+- The card is available in English and German and follows the language in your Home Assistant profile. Other languages fall back to English.

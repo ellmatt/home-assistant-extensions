@@ -1,5 +1,6 @@
 import { LitElement, html, nothing, unsafeCSS } from "lit";
 import { customElement, property, query, state } from "lit/decorators.js";
+import { getTranslation } from "../../translations";
 import type { TodoList } from "../../types";
 import css from "./add-item-form.css?inline";
 
@@ -8,6 +9,7 @@ import css from "./add-item-form.css?inline";
 export class AddItemForm extends LitElement {
   static styles = unsafeCSS(css);
 
+  @property({ attribute: false }) translation = getTranslation();
   @property({ attribute: false }) lists: TodoList[] = [];
   /** Returns true when the item was saved */
   @property({ attribute: false }) onAdd?: (listId: string, text: string) => Promise<boolean>;
@@ -18,10 +20,11 @@ export class AddItemForm extends LitElement {
   render() {
     if (!this.lists.length) return nothing;
     const listId = this.listId();
+    const { texts } = this.translation;
     return html`
       <form @submit=${this.submit}>
-        <input type="text" placeholder="Neue Aufgabe" />
-        <select title="Liste" @change=${this.selectList}>
+        <input type="text" placeholder=${texts.newItem} />
+        <select title=${texts.list} @change=${this.selectList}>
           ${this.lists.map(({ id, name }) => html`<option .value=${id} .selected=${id === listId}>${name}</option>`)}
         </select>
         <button type="submit">+</button>
